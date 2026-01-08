@@ -38,7 +38,7 @@ export async function POST(
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "유효하지 않은 입력입니다", details: error.errors },
+        { error: "유효하지 않은 입력입니다", details: error.message },
         { status: 400 }
       );
     }
