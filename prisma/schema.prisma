@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  BOY
+  GIRL
+}
+
+model GenderReveal {
+  id           String       @id           // 공유용 코드
+  adminId      String       @unique       // 관리용 코드
+  husbandName  String
+  wifeName     String
+  babyNickname String
+  gender       Gender
+  createdAt    DateTime     @default(now())
+  messages     Message[]
+  predictions  Prediction[]
+
+  // 아빠이름 + 엄마이름 + 태명 + 성별로 유니크
+  @@unique([husbandName, wifeName, babyNickname, gender])
+  @@map("gender_reveals")
+}
+
+model Message {
+  id         String       @id @default(uuid())
+  revealId   String
+  reveal     GenderReveal @relation(fields: [revealId], references: [id], onDelete: Cascade)
+  senderName String
+  content    String
+  createdAt  DateTime     @default(now())
+  prediction Prediction?
+
+  @@map("messages")
+}
+
+model Prediction {
+  id        String       @id @default(uuid())
+  revealId  String
+  reveal    GenderReveal @relation(fields: [revealId], references: [id], onDelete: Cascade)
+  guess     Gender       // 예측한 성별
+  messageId String?      @unique  // 메시지와 연결되면 채워짐
+  message   Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+
+  @@map("predictions")
+}
